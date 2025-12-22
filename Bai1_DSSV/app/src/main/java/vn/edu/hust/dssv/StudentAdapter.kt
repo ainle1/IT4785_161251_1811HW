@@ -14,7 +14,6 @@ class StudentAdapter(
 ) : RecyclerView.Adapter<StudentAdapter.StudentViewHolder>() {
 
 
-    // Thêm phương thức này
     fun updateData(newStudents: MutableList<Student>) {
         students = newStudents
         notifyDataSetChanged()

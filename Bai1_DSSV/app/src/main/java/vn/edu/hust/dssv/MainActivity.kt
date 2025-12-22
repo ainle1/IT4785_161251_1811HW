@@ -1,64 +1,33 @@
 package vn.edu.hust.dssv
 
-import androidx.appcompat.app.AppCompatActivity
 import android.os.Bundle
-import android.widget.Button
-import android.widget.EditText
-import androidx.recyclerview.widget.LinearLayoutManager
-import androidx.recyclerview.widget.RecyclerView
+import androidx.appcompat.app.AppCompatActivity
+import androidx.appcompat.widget.Toolbar
+import androidx.navigation.NavController
+import androidx.navigation.fragment.NavHostFragment
+import androidx.navigation.ui.AppBarConfiguration
+import androidx.navigation.ui.setupActionBarWithNavController
 
 class MainActivity : AppCompatActivity() {
-
-    private lateinit var adapter: StudentAdapter
-    private val students = mutableListOf<Student>()
-    private var selectedStudent: Student? = null
+    private lateinit var navController: NavController
+    private lateinit var appBarConfiguration: AppBarConfiguration
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
+        val toolbar: Toolbar = findViewById(R.id.toolbar)
+        setSupportActionBar(toolbar)
 
-        val edtName: EditText = findViewById(R.id.edtName)
-        val edtID: EditText = findViewById(R.id.edtID)
-        val btnAdd: Button = findViewById(R.id.btnAdd)
-        val btnUpdate: Button = findViewById(R.id.btnUpdate)
-        val rcv: RecyclerView = findViewById(R.id.rcvStudents)
-
-        adapter = StudentAdapter(
-            students,
-            onItemClick = { student ->
-                selectedStudent = student
-                edtName.setText(student.name)
-                edtID.setText(student.id)
-            },
-            onDelete = { student ->
-                students.remove(student)
-                adapter.updateData(students) // <-- Sửa ở đây
-            }
-        )
-
-        rcv.layoutManager = LinearLayoutManager(this)
-        rcv.adapter = adapter
-
-        btnAdd.setOnClickListener {
-            val name = edtName.text.toString().trim()
-            val id = edtID.text.toString().trim()
-            if (name.isNotEmpty() && id.isNotEmpty()) {
-                students.add(Student(name, id))
-                adapter.updateData(students) // <-- Sửa ở đây
-                edtName.text.clear()
-                edtID.text.clear()
-            }
+        val navHostFragment = supportFragmentManager
+            .findFragmentById(R.id.nav_host_fragment) as? NavHostFragment
+        if (navHostFragment != null) {
+            navController = navHostFragment.navController
+            appBarConfiguration = AppBarConfiguration(navController.graph)
+            setupActionBarWithNavController(navController, appBarConfiguration)
         }
+    }
 
-        btnUpdate.setOnClickListener {
-            selectedStudent?.let { studentToUpdate ->
-                val index = students.indexOf(studentToUpdate)
-                if (index != -1) {
-                    students[index].name = edtName.text.toString().trim()
-                    students[index].id = edtID.text.toString().trim()
-                    adapter.updateData(students) // <-- Sửa ở đây
-                }
-            }
-        }
+    override fun onSupportNavigateUp(): Boolean {
+        return navController.navigateUp() || super.onSupportNavigateUp()
     }
 }
